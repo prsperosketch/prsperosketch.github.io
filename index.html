@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>헬록 웹툰 제작 공정 개선</title>
+<title>조덕영 포트폴리오</title>
 <meta name="description" content="웹툰 헬록의 채색 공정을 개선하기 전과 후의 PSD를 레이어 단위로 비교하고, 캐릭터 시트를 다시 제작한 과정을 보여 줍니다.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
@@ -12,7 +12,7 @@
   --ui:#38343f;--ui2:#45414e;--ui3:#2a2631;--uiline:#5a5564;--uitext:#eeeaf1;--uisoft:#b9b1c0}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
-h2,h3,p{margin:0}
+h1,h2,h3,p{margin:0}
 button,select,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 2px var(--ink)}
 
@@ -21,6 +21,17 @@ button,select,input{font:inherit;color:inherit}
 .head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px clamp(24px,4vw,64px);align-items:end;margin-bottom:24px}
 .head h2{font-size:clamp(32px,4vw,50px);line-height:1.15;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
 .head p{max-width:36em}
+
+/* 상단: 이름, 연락처, 사례 탭 */
+.site{padding:0 max(3vw,16px);border-bottom:2px solid var(--ink)}
+.site .wrap{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px 40px;padding-top:22px}
+.me{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 18px;padding-bottom:12px}
+.me h1{font-size:30px;line-height:1.2;letter-spacing:-.02em}
+.me a{color:var(--ink);text-underline-offset:3px;overflow-wrap:anywhere}
+.tabs{display:flex;gap:4px}
+.tabs a{display:flex;align-items:center;min-height:52px;padding:0 28px;border:2px solid var(--ink);border-bottom:0;border-radius:6px 6px 0 0;color:var(--ink);text-decoration:none;font-size:19px;font-weight:700}
+.tabs a:hover{background:#fff8}
+.tabs a[aria-current=page]{background:var(--ink);color:#fff}
 
 /* 두 창에 함께 적용되는 조작 */
 .bar{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;margin-bottom:12px}
@@ -124,10 +135,9 @@ button,select,input{font:inherit;color:inherit}
   .flow .step:not(:last-child)::after{content:"";position:absolute;left:50%;top:calc(100% + 22px);margin:0 0 0 -8px;border:8px solid transparent;border-top:11px solid var(--ink);border-bottom:0}
 }
 @media(max-width:860px){.head,.how{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}
+  .tabs{width:100%}.tabs a{flex:1;justify-content:center;padding:0 8px}}
 /* 캐릭터 시트 비교: 왼쪽 설명, 오른쪽 세 칸(기존, 기준, 최신) */
-#sheets{padding-top:0}
-#sheets .wrap{border-top:2px solid var(--ink);padding-top:clamp(28px,4vw,60px)}
 .cmp{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,780px);gap:0 clamp(24px,3.5vw,56px)}
 .trio{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));position:relative;background:#fff;border:2px solid var(--ink);border-top:0}
 .trio>*+*:not(svg):not(.tag){border-left:1px solid var(--rule)}
@@ -182,6 +192,17 @@ button,select,input{font:inherit;color:inherit}
 </head>
 <body>
 
+<header class="site">
+  <div class="wrap">
+    <div class="me">
+      <h1>조덕영</h1>
+      <a href="mailto:deogyeong.jo@gmail.com">deogyeong.jo@gmail.com</a>
+    </div>
+    <nav class="tabs" aria-label="사례 선택"><a href="#improve">개선 사례</a><a href="#revise">수정 사례</a></nav>
+  </div>
+</header>
+
+<main>
 <section class="case" id="improvement" aria-labelledby="impTitle">
   <div class="wrap">
     <div class="head">
@@ -215,7 +236,7 @@ button,select,input{font:inherit;color:inherit}
 <section class="case" id="sheets" aria-labelledby="sheetTitle">
   <div class="wrap">
     <div class="head">
-      <h2 id="sheetTitle">캐릭터 시트 개선 사례</h2>
+      <h2 id="sheetTitle">수정 사례</h2>
       <p>르네의 시트를 참조해 만든 다이앤이 같은 작품의 인물처럼 보이지 않아 다시 제작했습니다. 기준인 르네를 가운데 두고, 세 그림의 크기를 맞춰 비교했습니다.</p>
     </div>
     <div class="bar"><div class="set" id="tone" role="group" aria-label="비교 그림의 색"><span>색</span><button type="button" aria-pressed="true">컬러</button><button type="button" aria-pressed="false">흑백</button></div></div>
@@ -271,8 +292,21 @@ button,select,input{font:inherit;color:inherit}
     </div>
   </div>
 </section>
+</main>
 
 <script>
+// 상단 탭: 주소 뒤의 #revise에 따라 한 화면만 보여 준다 (뒤로 가기와 바로 가기 링크 지원)
+{
+const views={'#improve':'improvement','#revise':'sheets'};
+const links=document.querySelectorAll('.tabs a');
+const show=()=>{
+  const now=views[location.hash]?location.hash:'#improve';
+  Object.entries(views).forEach(([hash,id])=>document.getElementById(id).hidden=hash!==now);
+  links.forEach(a=>a.getAttribute('href')===now?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});
+show();
+}
 {
 // PSD의 레이어 순서(아래 → 위)와 합성 모드. 불투명도는 페이지용 기본값
 const L=(name,src,role,op=100,mode='normal')=>({name,src,role,op,mode});

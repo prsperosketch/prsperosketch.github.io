@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>헬록 채색 공정 개선</title>
+<meta name="description" content="웹툰 헬록의 채색 공정을 개선하기 전과 후의 PSD를 레이어 단위로 비교합니다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ground:#d8d2db;--ink:#1c1926;--soft:#55495f;--rule:#a99db0;--red:#c8102e;
+  --ui:#38343f;--ui2:#45414e;--ui3:#2a2631;--uiline:#5a5564;--uitext:#eeeaf1;--uisoft:#b9b1c0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.65 "IBM Plex Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:break-word;overflow-x:clip}
+h2,h3,p{margin:0}
+button,select,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:-3px;box-shadow:0 0 0 2px var(--ink)}
+
+.case{padding:clamp(28px,4vw,60px) max(3vw,16px)}
+.wrap{max-width:1480px;margin:0 auto}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px clamp(24px,4vw,64px);align-items:end;margin-bottom:24px}
+.head h2{font-size:clamp(32px,4vw,50px);line-height:1.15;letter-spacing:-.03em;font-weight:700;text-wrap:balance}
+.head p{max-width:36em}
+
+/* 두 창에 함께 적용되는 조작 */
+.bar{display:flex;flex-wrap:wrap;gap:10px 28px;justify-content:space-between;margin-bottom:12px}
+.set{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.set>span{font-weight:700;margin-right:6px}
+.set button{min-height:44px;padding:0 15px;border:1.5px solid var(--ink);border-radius:4px;background:transparent;font-weight:500;cursor:pointer}
+.set button:hover{background:#fff6}
+.set button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+/* 작업 창 */
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.win{container-type:inline-size;background:var(--ui);color:var(--uitext);border-radius:6px;overflow:hidden}
+.top{display:flex;flex-wrap:wrap;gap:0 12px;align-items:baseline;padding:10px 14px;background:var(--ui3)}
+.top h3{font-size:18px;font-weight:700}
+.top span{font-size:14px;color:var(--uisoft)}
+.body{display:grid;grid-template-columns:minmax(0,1fr) 244px}
+.view{position:relative;aspect-ratio:1122/1402;overflow:hidden;background:repeating-conic-gradient(#cfcad3 0 25%,#fff 0 50%) 0 0/18px 18px}
+.view.zoomed{cursor:grab;touch-action:none}
+.view.drag{cursor:grabbing}
+.art{position:absolute;inset:0;isolation:isolate;transform-origin:0 0}
+.art img,.art div{position:absolute;inset:0;width:100%;height:100%}
+.art img{user-select:none;-webkit-user-drag:none}
+.art div{isolation:isolate}
+.art .off{display:none}
+
+/* 레이어 팔레트 */
+.pal{position:relative;border-left:1px solid var(--ui3)}
+.palin{position:absolute;inset:0;display:flex;flex-direction:column}
+.prop{padding:9px 10px;background:var(--ui2);border-bottom:1px solid var(--ui3);display:grid;grid-template-columns:auto minmax(0,1fr) 3em;gap:6px 8px;align-items:center;font-size:14px}
+.prop select{width:100%;min-height:32px;background:var(--ui3);border:1px solid var(--uiline);border-radius:3px;padding:0 6px}
+.prop input{width:100%;accent-color:var(--uitext);min-height:28px;margin:0}
+.prop output{text-align:right;font-variant-numeric:tabular-nums}
+.list{overflow-y:auto;flex:1;scrollbar-color:var(--uiline) transparent;scrollbar-width:thin}
+.row{display:flex;border-bottom:1px solid var(--ui3)}
+.lay{flex:1;display:grid;grid-template-columns:28px 34px minmax(0,1fr);gap:8px;align-items:center;min-height:48px;padding:4px 8px;border:0;background:none;text-align:left;cursor:pointer}
+.lay:hover{background:var(--ui2)}
+.row.sel .lay{background:#5b5468}
+.kid .lay{padding-left:20px}
+.eye{width:24px;height:24px;border:1px solid var(--uiline);border-radius:3px;background:var(--ui3);display:grid;place-items:center}
+.eye svg{width:17px;height:17px}
+.lay[aria-pressed=false] .eye svg{visibility:hidden}
+.lay[aria-pressed=false] .th,.lay[aria-pressed=false] .nm,.row.dim .th,.row.dim .nm{opacity:.5}
+.th{width:32px;height:40px;background:#fff;border-radius:2px;overflow:hidden;display:grid;place-items:center}
+.th img{width:100%;height:100%;object-fit:contain}
+.th.dark{background:#1c1926}
+.th.fold{background:none}
+.nm{display:block;font-size:14px;line-height:1.3}
+.nm small{display:block;font-size:13px;color:var(--uisoft)}
+.row.sel .nm small{color:#e0dae5}
+.nm b{display:block;font-weight:500;overflow-wrap:anywhere}
+.chev{width:36px;border:0;background:none;cursor:pointer;color:var(--uisoft)}
+.chev svg{width:14px;transition:transform .15s}
+.chev[aria-expanded=false] svg{transform:rotate(-90deg)}
+
+@container (max-width:560px){
+  .body{grid-template-columns:minmax(0,1fr)}
+  .pal{border-left:0;border-top:1px solid var(--ui3)}
+  .palin{position:static}
+  .list{max-height:320px}
+}
+
+/* 문제와 해결 */
+.how{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;margin-top:32px}
+.how h3{font-size:19px;margin-bottom:4px}
+
+/* 작업 프로세스 도식 */
+.flow{margin-top:clamp(40px,5vw,72px)}
+.flow h2{font-size:clamp(26px,3vw,38px);line-height:1.2;letter-spacing:-.03em;margin-bottom:20px}
+.flow ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 44px}
+.step{position:relative;background:#fff;border:2px solid var(--ink);border-radius:6px;overflow:visible;display:flex;flex-direction:column}
+.step.last{border-width:4px}
+.pic{position:relative;aspect-ratio:3/2;overflow:hidden;border-bottom:2px solid var(--ink);background:#fff;border-radius:4px 4px 0 0}
+.pic .art{inset:auto;left:0;top:0;width:100%;aspect-ratio:1122/1402}
+.pic .close{transform:scale(3.4) translate(-24%,-46%)}
+.pic .full{position:absolute;left:0;top:0;width:100%}
+.pic.two{display:grid;grid-template-columns:1fr 1.25fr}
+.pic.two>div{position:relative;overflow:hidden}
+.pic.two>div+div{border-left:2px solid var(--ink)}
+.pic.two .sheet{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6px}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.txt{padding:12px 14px 16px}
+.txt h3{font-size:18px;line-height:1.35;margin:8px 0 4px}
+.txt p{font-size:15px;line-height:1.55}
+.who{display:inline-block;padding:1px 9px;border-radius:3px;font-size:14px;font-weight:700;border:1.5px solid var(--ink)}
+.who.ai{background:var(--red);border-color:var(--red);color:#fff}
+.who.code{background:var(--ink);color:#fff}
+/* 오른쪽 화살표 */
+.step:not(.end)::before{content:"";position:absolute;left:calc(100% + 4px);top:50%;width:26px;height:3px;margin-top:-1.5px;background:var(--ink)}
+.step:not(.end)::after{content:"";position:absolute;left:calc(100% + 28px);top:50%;margin-top:-8px;border:8px solid transparent;border-left:11px solid var(--ink);border-right:0}
+/* 윗줄 끝에서 아랫줄 처음으로 */
+.turn{grid-column:1/-1;position:relative;height:60px}
+.turn i{position:absolute;left:calc(16.667% - 14.7px);right:calc(16.667% - 14.7px);top:2px;height:26px;border-right:3px solid var(--ink);border-bottom:3px solid var(--ink)}
+.turn::before{content:"";position:absolute;left:calc(16.667% - 14.7px);top:25px;width:3px;height:23px;background:var(--ink)}
+.turn::after{content:"";position:absolute;left:calc(16.667% - 21.2px);top:47px;border:8px solid transparent;border-top:11px solid var(--ink);border-bottom:0}
+@media(max-width:1000px){
+  .flow ol{grid-template-columns:minmax(0,1fr);gap:38px;max-width:640px}
+  .turn{display:none}
+  .step{flex-direction:row}
+  .pic{flex:0 0 38%;aspect-ratio:auto;min-height:132px;border-bottom:0;border-right:2px solid var(--ink);border-radius:4px 0 0 4px}
+  .flow .step:not(:last-child)::before{content:"";position:absolute;left:50%;top:calc(100% + 5px);width:3px;height:18px;margin:0 0 0 -1.5px;background:var(--ink)}
+  .flow .step:not(:last-child)::after{content:"";position:absolute;left:50%;top:calc(100% + 22px);margin:0 0 0 -8px;border:8px solid transparent;border-top:11px solid var(--ink);border-bottom:0}
+}
+@media(max-width:860px){.head,.how{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:640px){.pair{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+
+<section class="case" id="improvement" aria-labelledby="impTitle">
+  <div class="wrap">
+    <div class="head">
+      <h2 id="impTitle">개선 사례</h2>
+      <p>같은 선화를 두 가지 공정으로 채색한 실제 PSD입니다. 레이어를 누르면 켜지고 꺼집니다. 확대하면 두 그림이 같은 위치로 함께 움직입니다.</p>
+    </div>
+
+    <div class="bar">
+      <div class="set" id="presets" role="group" aria-label="두 그림에서 볼 레이어"><span>함께 보기</span></div>
+      <div class="set" id="zooms" role="group" aria-label="두 그림의 확대 배율"><span>확대</span></div>
+    </div>
+
+    <div class="pair">
+      <article class="win" id="winOld"><header class="top"><h3>개선 전</h3><span>코드가 도형으로 다시 그린 명암</span></header></article>
+      <article class="win" id="winNew"><header class="top"><h3>개선 후</h3><span>시안에서 추출해 벡터화한 명암</span></header></article>
+    </div>
+
+    <div class="how">
+      <div><h3>문제</h3><p>명암을 단색 레이어로 나누자 얼룩은 줄었지만, 머리카락과 옷 주름을 따라가던 그림자가 단순한 도형으로 바뀌었습니다.</p></div>
+      <div><h3>원인</h3><p>코드가 생성 시안의 명암을 가져오지 않고, 베지어 곡선과 다각형으로 새로 그리고 있었습니다.</p></div>
+      <div><h3>해결</h3><p>명암의 형태는 이미지 생성 모델에 맡기고, 코드는 마스크 추출과 벡터화, 단색 채우기만 하도록 역할을 나눴습니다.</p></div>
+    </div>
+
+    <div class="flow">
+      <h2>개선 후 작업 프로세스</h2>
+      <ol id="flow"></ol>
+    </div>
+  </div>
+</section>
+
+<script>
+{
+// PSD의 레이어 순서(아래 → 위)와 합성 모드. 불투명도는 페이지용 기본값
+const L=(name,src,role,op=100,mode='normal')=>({name,src,role,op,mode});
+const DOC={
+  winOld:[
+    L('레이어 1','old-00','paper'),
+    {name:'폴더 1',op:100,mode:'normal',kids:[
+      L('Color_Flat','old-01','flat'),L('Color_Shadow_1','old-02','shade'),L('Color_Shadow_2','old-03','shade')]},
+    L('001_르네_몸','old-04','line'),L('001_르네_머리카락','old-05','line'),L('001_르네_얼굴','old-06','line')],
+  winNew:[
+    L('레이어 1','new-00','paper'),
+    L('뒤쪽 잔머리','new-01','fx'),
+    {name:'폴더 1',op:100,mode:'normal',kids:[
+      L('Color_Flat 2','new-02','flat'),L('C 1차 벡터 AA','new-03','shade',54,'multiply'),L('C 2차 벡터 AA','new-04','shade',54,'multiply')]},
+    {name:'폴더 2',op:100,mode:'normal',kids:[
+      L('1차 벡터 윤곽','new-05','outline'),L('2차 벡터 윤곽','new-06','outline'),
+      L('001_르네_몸','new-07','line'),L('001_르네_머리카락','new-08','line'),L('001_르네_얼굴','new-09','line')]},
+    L('11 그라데이션','new-10','fx',100,'multiply'),L('10 다크서클과 피부 음영','new-11','fx',40,'multiply'),
+    L('09 접촉 그림자','new-12','fx',100,'multiply'),L('06 머리 윤기','new-13','fx',100,'screen'),
+    L('05 림라이트','new-14','fx',60,'screen'),L('04 눈 하이라이트','new-15','fx')]
+};
+const MODES={normal:'표준',multiply:'곱하기',screen:'스크린'};
+const PRESETS=[['완성',['paper','flat','shade','line','fx']],['선화',['paper','line']],['밑색',['paper','flat']],['명암',['paper','shade']],['명암 윤곽',['paper','flat','shade','outline']]];
+const EYE='<svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M1.5 10S4.5 4.5 10 4.5 18.500 10 18.500 10 15.500 15.500 10 15.500 1.500 10 1.500 10Z"/><circle cx="10" cy="10" r="2.6" fill="currentColor"/></svg>';
+const FOLD='<svg viewBox="0 0 24 20" width="26" fill="#b9b1c0" aria-hidden="true"><path d="M2 3h7l2 3h11v12H2z"/></svg>';
+const CHEV='<svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m2 4.500 5 5 5-5"/></svg>';
+const el=(tag,cls,html)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(html)e.innerHTML=html;return e};
+
+const wins=Object.entries(DOC).map(([id,tree])=>{
+  const root=document.getElementById(id), body=el('div','body'), view=el('div','view'), art=el('div','art');
+  const pal=el('div','pal'), palin=el('div','palin'), list=el('div','list');
+  const prop=el('div','prop','<label for="'+id+'M">합성</label><select id="'+id+'M" style="grid-column:2/-1">'+Object.entries(MODES).map(m=>'<option value="'+m[0]+'">'+m[1]+'</option>').join('')+'</select><label for="'+id+'O">불투명도</label><input id="'+id+'O" type="range" min="0" max="100"><output for="'+id+'O"></output>');
+  const mode=prop.querySelector('select'), op=prop.querySelector('input'), out=prop.querySelector('output');
+  const all=[];
+  view.setAttribute('role','img');
+  view.setAttribute('aria-label',root.querySelector('h3').textContent+' 채색 결과: 긴 머리에 교복 카디건을 입은 캐릭터 르네');
+  const build=(items,host,parent)=>{
+    const rows=[];
+    items.forEach(n=>{
+      n.on=true; n.parent=parent; n.op0=n.op; n.mode0=n.mode; all.push(n);
+      n.node=n.kids?el('div'):Object.assign(el('img'),{src:'img/layers/'+n.src+'.webp',alt:'',draggable:false});
+      host.append(n.node);
+      n.row=el('div','row'+(parent?' kid':''));
+      n.btn=el('button','lay','<span class="eye">'+EYE+'</span><span class="th'+(n.kids?' fold':n.mode==='screen'||n.src==='new-15'?' dark':'')+'">'+(n.kids?FOLD:'<img src="img/layers/'+n.src+'.webp" alt="">')+'</span><span class="nm"><small></small><b>'+n.name+'</b></span>');
+      n.btn.type='button';
+      n.btn.addEventListener('click',()=>{n.on=!n.on;select(n);clearPreset();paint()});
+      n.row.append(n.btn);
+      const group=[n.row];
+      if(n.kids){
+        const kr=build(n.kids,n.node,n);
+        const c=el('button','chev',CHEV);c.type='button';c.setAttribute('aria-expanded','true');c.setAttribute('aria-label',n.name+' 펼치기/접기');
+        c.addEventListener('click',()=>{const open=c.getAttribute('aria-expanded')!=='true';c.setAttribute('aria-expanded',String(open));kr.forEach(r=>r.hidden=!open);kr.forEach(r=>r.style.display=open?'':'none')});
+        n.row.append(c); group.push(...kr);
+      }
+      rows.unshift(...group); // 팔레트는 위 레이어가 먼저
+    });
+    return rows;
+  };
+  let sel=null;
+  const select=n=>{sel=n;all.forEach(x=>x.row.classList.toggle('sel',x===n))};
+  const paint=()=>{
+    all.forEach(n=>{
+      n.node.classList.toggle('off',!n.on);
+      n.node.style.opacity=n.op/100; n.node.style.mixBlendMode=n.mode;
+      n.btn.setAttribute('aria-pressed',String(n.on));
+      n.row.classList.toggle('dim',!!n.parent&&!n.parent.on);
+      n.btn.querySelector('small').textContent=n.op+'% '+MODES[n.mode];
+    });
+    mode.value=sel.mode; op.value=sel.op; out.textContent=sel.op+'%';
+  };
+  mode.addEventListener('change',()=>{sel.mode=mode.value;paint()});
+  op.addEventListener('input',()=>{sel.op=+op.value;paint()});
+  list.append(...build(tree,art,null));
+  palin.append(prop,list); pal.append(palin); view.append(art); body.append(view,pal); root.append(body);
+  select(all.find(n=>n.role==='shade'));
+  const preset=roles=>{all.forEach(n=>{n.on=n.kids?true:roles.includes(n.role);n.op=n.op0;n.mode=n.mode0});paint()};
+  return {view,art,preset};
+});
+
+const pBox=document.getElementById('presets');
+const clearPreset=()=>pBox.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+PRESETS.forEach(([name,roles])=>{
+  const b=el('button');b.type='button';b.textContent=name;
+  b.addEventListener('click',()=>{wins.forEach(w=>w.preset(roles));clearPreset();b.setAttribute('aria-pressed','true')});
+  pBox.append(b);
+});
+
+// 확대와 이동: 두 창이 같은 값을 공유
+let z=1,cx=.62,cy=.25;
+const place=()=>{
+  const h=.5/z; cx=Math.min(1-h,Math.max(h,cx)); cy=Math.min(1-h,Math.max(h,cy));
+  wins.forEach(w=>{w.art.style.transform='scale('+z+') translate('+((h-cx)*100)+'%,'+((h-cy)*100)+'%)';w.view.classList.toggle('zoomed',z>1)});
+};
+const zBox=document.getElementById('zooms');
+[[1,'전체'],[2,'2배']].forEach(([v,name])=>{
+  const b=el('button');b.type='button';b.textContent=name;b.setAttribute('aria-pressed',String(v===1));
+  b.addEventListener('click',()=>{if(z===1){cx=.62;cy=.25}z=v;zBox.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));place()});
+  zBox.append(b);
+});
+wins.forEach(({view})=>{
+  let last=null;
+  view.addEventListener('pointerdown',e=>{if(z===1)return;last=[e.clientX,e.clientY];view.setPointerCapture(e.pointerId);view.classList.add('drag')});
+  view.addEventListener('pointermove',e=>{if(!last)return;cx-=(e.clientX-last[0])/view.clientWidth/z;cy-=(e.clientY-last[1])/view.clientHeight/z;last=[e.clientX,e.clientY];place()});
+  const end=()=>{last=null;view.classList.remove('drag')};
+  view.addEventListener('pointerup',end);view.addEventListener('pointercancel',end);
+});
+// 작업 프로세스: 그림은 위 PSD의 실제 레이어
+const MARKS='<svg viewBox="0 0 160 120" fill="none" stroke="#c8102e" stroke-width="2" aria-hidden="true"><path d="M12 28V12h16M132 12h16v16M148 92v16h-16M28 108H12V92M80 48v24M68 60h24"/></svg>';
+const DRAFT='<img class="full" src="img/draft.webp" alt="">';
+const STEPS=[
+  {k:'me',who:'직접',t:'선화와 캐릭터 시트 준비',p:'색을 입힐 선화와 기준이 될 캐릭터 시트를 준비합니다.',roles:['line'],sheet:true},
+  {k:'code',who:'코드',t:'밑색 채우기',p:'선화의 영역마다 재질별로 정한 색을 채웁니다.',roles:['flat']},
+  {k:'ai',who:'이미지 생성 모델',t:'채색 시안 생성',p:'단색 제한을 풀어 형태와 광원에 맞는 명암을 얻습니다.',under:DRAFT},
+  {k:'code',who:'코드',t:'시안을 선화에 정렬',p:'시안의 어긋난 위치를 원본 선화의 좌표에 맞춥니다.',under:DRAFT.replace('>',' style="opacity:.45">'),roles:['line'],over:MARKS},
+  {k:'code',who:'코드',t:'명암 마스크 추출',p:'재질별 밝기를 기준으로 1차와 2차 명암 영역을 나눕니다.',roles:['shade']},
+  {k:'me',who:'직접',t:'빨간 윤곽선으로 검수',p:'마스크의 윤곽을 빨간 선으로 띄워 위치와 모양을 확인합니다.',roles:['line','outline']},
+  {k:'code',who:'코드',t:'윤곽 벡터화',p:'Potrace로 계단진 경계를 매끄러운 곡선으로 바꿉니다.',roles:['shade','outline'],close:true},
+  {k:'code',who:'코드',t:'단색 채우기와 합성',p:'명암을 한 가지 색으로 채우고 밑색 위에 곱하기로 얹습니다.',roles:['flat','shade','line']},
+  {k:'code',who:'코드',t:'보정 레이어 추가',p:'잔머리, 림라이트, 눈 하이라이트, 접촉 그림자 등을 더해 마무리합니다.',roles:['flat','shade','line','fx']}
+];
+const mini=(roles,close)=>{
+  const a=el('div','art'+(close?' close':''));
+  const add=(items,host)=>items.forEach(n=>{
+    if(n.kids){const g=el('div');add(n.kids,g);host.append(g)}
+    else if(roles.includes(n.role)){const i=Object.assign(el('img'),{src:'img/layers/'+n.src+'.webp',alt:''});i.style.opacity=n.op0/100;i.style.mixBlendMode=n.mode0;host.append(i)}
+  });
+  add(DOC.winNew,a); return a;
+};
+const flow=document.getElementById('flow');
+STEPS.forEach(({k,who,t:title,p:text,roles,under,over,close,sheet},i)=>{
+  if(i&&i%3===0){const t=el('li','turn','<i></i>');t.setAttribute('aria-hidden','true');flow.append(t)}
+  const li=el('li','step'+(i%3===2?' end':'')+(i===STEPS.length-1?' last':'')), pic=el('div','pic');
+  if(under)pic.insertAdjacentHTML('beforeend',under);
+  if(sheet){pic.classList.add('two');const l=el('div');l.append(mini(roles));pic.append(l,el('div','','<img class="sheet" src="img/sheet.webp" alt="르네의 캐릭터 시트">'))}
+  else if(roles)pic.append(mini(roles,close));
+  if(over)pic.insertAdjacentHTML('beforeend',over);
+  li.append(pic,el('div','txt','<span class="who '+k+'">'+who+'</span><h3>'+title+'</h3><p>'+text+'</p>'));
+  flow.append(li);
+});
+pBox.querySelector('button').click();
+place();
+}
+</script>
+</body>
+</html>
